@@ -7,3 +7,4 @@ framework can be trivially implemented on top of RSpec.
 
 ## Why
 
+Have you ever written a test or it was unclear what the subject of the test was, what the code under test was? Well RSpec/Given solves that problem by clearly denoting what part of your test is setup, what part is under test, and what the expected results are.
