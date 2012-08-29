@@ -5,5 +5,5 @@ RSpec specifications.  It is a natural extension of the experimental
 work done on the Given framework.  It turns out that 90% of the Given
 framework can be trivially implemented on top of RSpec.
 
-* HistoryOfGiven
+* [[History Of Given]]
 * WhyGiven
