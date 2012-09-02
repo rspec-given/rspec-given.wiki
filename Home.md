@@ -6,4 +6,4 @@ work done on the Given framework.  It turns out that 90% of the Given
 framework can be trivially implemented on top of RSpec.
 
 * [[History Of Given]]
-* [[Worked Examples]]
+* [[Tutorial]]
