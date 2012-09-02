@@ -4,7 +4,12 @@ Let's work through an example of using RSpec/Given in a more or less real exampl
 
 ## Character Names
 
-The first requirement is simply that the character has a name that can be get and set.
+### Feature: Create a Character
+
+As a character I want to have a name so that I can be distinguished
+from other characters
+
+- can get and set Name
 
 ### Getting the name.
 
