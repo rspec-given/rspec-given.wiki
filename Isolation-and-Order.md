@@ -8,7 +8,7 @@ For each Then clause in the spec:
 - Lazy Given clauses run the first time they are referenced.  This could be before, during, or after the When clause.
 - Givens with variable names will override definitions of Givens with the same variable name in outer scopes. For any Then clause, only the innermost definition of the Given (for that particular Then clause) will be the one in effect.
 - When clauses (if any) are run after all the non-lazy Givens, from the outer scope to the inner scope containing the Then clause. When clauses in outer scopes are inherited by inner scopes.
-- Any Invariant clause in the scope of the current Then clause will be run before the Then.
+- Any Invariant clause in the scope of the current Then clause will be run before the Then clause.
 
 ## Pre-2.0 Notes
 
