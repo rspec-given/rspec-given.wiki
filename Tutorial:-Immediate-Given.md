@@ -21,12 +21,60 @@ Let's start with two characters as our givens.
 describe "Character can be damaged" do
   Given(:attacker) { Character.new("Attacker") }
   Given(:defender) { Character.new("Defender") }
-  When { attacker.attack(defender, 2) }
-  Then { defender.hit_points.should == 5 }
+  When { attacker.attack(defender, 19) }
+  Then { defender.hit_points.should == 4 }
 end
 ```
 
-We decided to use the method <code>attack</code> to invoke an attack.  We pass the defender to the attack as an argument along with dice roll.
+We decided to use the method <code>attack</code> to invoke the attack.  We pass the defender to the attack as an argument along with the dice roll value.
+
+We picked "19" as a dice value because it is a high dice roll that is sure to hit (given more or less equal opponents).  The "4" value is one less than the original hit points, the expected value of the defender after the successful attack is made.
+
+This is a perfectly workable spec, but the presence of the "magic" numbers is a bit bothersome.  Let's fix that.
+
+### Naming Constants
+
+Same spec, but with the constants named:
+
+```ruby
+describe "Character can be damaged" do
+  Given(:attacker) { Character.new("Attacker") }
+  Given(:defender) { Character.new("Defender") }
+  Given(:high_dice_roll) { 19 }
+  Given(:original_hp) { defender.hit_points }
+
+  When { attacker.attack(defender, high_dice_roll) }
+
+  Then { defender.hit_points.should == original_hp - 1 }
+end
+```
+
+Notice we captured the original hit points of the defender, allowing us to specify that the attack changes the hit points to be one less that the original. This spec shows our intent much better than the original.
+
+Unfortunately, it does not work.
+
+### Fixing the original_hp
+
+Given clauses with variable names define a lazy evaluation.  The value of the variable is not calculated until the moment it is needed. The first time it is reference, the value is computed and then stored for later use (it is only calculated once per Then clause).
+
+The problem with our code is that <code>original_hp</code> is not referenced until the Then clause which runs _after_ the When clause. By that time it is too late to capture the original hit points of the defender.
+
+We can fix that problem by using a Given! clause. Given! is just like Given, except it is not lazy. It is always computed at the same time all the non-variable Given's are computed. This allows us to capture the <code>original_hp</code> at the proper time.
+
+Our improved spec now looks like this.
+
+```ruby
+describe "Character can be damaged" do
+  Given(:attacker) { Character.new("Attacker") }
+  Given(:defender) { Character.new("Defender") }
+  Given(:high_dice_roll) { 19 }
+  Given!(:original_hp) { defender.hit_points }
+
+  When { attacker.attack(defender, high_dice_roll) }
+
+  Then { defender.hit_points.should == original_hp - 1 }
+end
+```
 
 --
 Previous: [[Tutorial: Simple Spec]]<br/>
