@@ -79,5 +79,5 @@ By using these techniques, the individual nested contexts are extremely minimal 
 
 --
 
-Previous: [[Tutorial: Immediate Given]]
+Previous: [[Tutorial: Immediate Given]]<br/>
 Next: [[Tutorial: Invariants]]
