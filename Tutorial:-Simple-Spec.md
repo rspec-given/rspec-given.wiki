@@ -1,5 +1,7 @@
 This is part of the RSpec/Given [[Tutorial]]
 
+Let's start with a simple spec about character names.
+
 ## Character Names
 
 ### Feature: Create a Character
