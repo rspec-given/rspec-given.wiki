@@ -69,9 +69,15 @@ describe "Character can be damaged" do
 end
 ```
 
+The first thing we notice is that the When clause is pulled into the outer block. Each nested context block inherits the When from the outer block and will run it before each of the enclosed Then clauses.  By pulling the When clause up, we emphasize that each context block is testing the same thing, namely the <code>attack</code> call.
+
+Secondly we see that the When clause references <code>dice_value</code>, but dice_value is not defined in the outer scope.  Instead each inner clause defines its own value for <code>dice_value</code> that will be used by the When clause.
+
+And finally we see that the <code>change_in_hp</code> is defined as a given, defined before the When clause (in the outer level), but since it is lazy-evaled the value isn't calculated until _after_ the When clause is executed. 
+
+By using these techniques, the individual nested contexts are extremely minimal and strongly convey just what changes (in input and output) between each of the contexts, making very readable specifications.
+
 --
 
-[[Tutorial: Immediate Given]]
-
-
 Previous: [[Tutorial: Immediate Given]]
+Next: [[Tutorial: Invariants]]
