@@ -1,3 +1,5 @@
+This is part of the RSpec/Given [[Tutorial]]
+
 ## Character Names
 
 ### Feature: Create a Character
@@ -50,3 +52,4 @@ For each Then, the following clauses execute in order
 
 Each Then clause is run independently, so Given and When clause will be re-run for each Then.
 
+Next: [[Tutorial: Inherited When]]
