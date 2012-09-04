@@ -78,7 +78,7 @@ And finally we see that the <code>change_in_hp</code> is defined as a given, def
 By using these techniques, the individual nested contexts are extremely minimal and strongly convey just what changes (in input and output) between each of the contexts, making very readable specifications.
 
 Review [[Isolation and Order]].
---
 
+--
 Previous: [[Tutorial: Immediate Given]]<br/>
 Next: [[Tutorial: Invariants]]
