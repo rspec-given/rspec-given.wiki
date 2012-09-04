@@ -60,11 +60,11 @@ Unfortunately, it does not work.
 
 ### Fixing the original_hp
 
-Given clauses with variable names define a lazy evaluation.  The value of the variable is not calculated until the moment it is needed. The first time it is reference, the value is computed and then stored for later use (it is only calculated once per Then clause).
+Given clauses with variable names define a lazy evaluation.  The value of the variable is not calculated until the moment it is needed. The first time it is referenced, the value is computed and then stored for later use (it is only calculated once per Then clause).
 
 The problem with our code is that <code>original_hp</code> is not referenced until the Then clause which runs _after_ the When clause. By that time it is too late to capture the original hit points of the defender.
 
-We can fix that problem by using a Given! clause. Given! is just like Given, except it is not lazy. It is always computed at the same time all the non-variable Given's are computed. This allows us to capture the <code>original_hp</code> at the proper time.
+We can fix that problem by using a Given! clause. Given! is just like Given, except it is not lazy, it is always computed at the same time all the non-variable Given's are computed. This allows us to capture the <code>original_hp</code> at the proper time.
 
 Our improved spec now looks like this.
 
