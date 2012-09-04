@@ -38,18 +38,23 @@ Same spec, but with the constants named:
 
 ```ruby
 describe "Character can be damaged" do
+  WINNING_DICE_ROLL = 19
+
   Given(:attacker) { Character.new("Attacker") }
   Given(:defender) { Character.new("Defender") }
   Given(:original_hp) { defender.hit_points }
-  Given(:winning_dice_roll) { 19 }
 
-  When { attacker.attack(defender, winning_dice_roll) }
+  When { attacker.attack(defender, WINNING_DICE_ROLL) }
 
   Then { defender.hit_points.should == original_hp - 1 }
 end
 ```
 
-Notice we captured the original hit points of the defender, allowing us to specify that the attack changes the hit points to be one less that the original. This spec shows our intent much better than the original.
+The winning dice roll is specified as a constant. We could have said <code>Given(:winning_dice_roll) { 19 }</code>, but using a constant emphasizes that this is a value that doesn't change.
+
+By using a Given for the original hit points, we can capture the actual value of the original from the character object itself and do not have to depend on knowing that value a priori. The Then clause uses <code>original_hp-1</code> to clearly show that the hit points decrease by one.
+
+I think this spec shows our intent much better than the original.
 
 Unfortunately, it does not work.
 
@@ -65,12 +70,13 @@ Our improved spec now looks like this.
 
 ```ruby
 describe "Character can be damaged" do
+  WINNING_DICE_ROLL = 2
+
   Given(:attacker) { Character.new("Attacker") }
   Given(:defender) { Character.new("Defender") }
   Given!(:original_hp) { defender.hit_points }
-  Given(:winning_dice_roll) { 19 }
 
-  When { attacker.attack(defender, winning_dice_roll) }
+  When { attacker.attack(defender, WINNING_DICE_ROLL) }
 
   Then { defender.hit_points.should == original_hp - 1 }
 end
