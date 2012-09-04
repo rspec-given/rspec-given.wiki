@@ -5,5 +5,6 @@ Let's work through an example of using RSpec/Given in a more or less real exampl
 ## Tutorial Table of Contents
 
 1. [[Tutorial: Simple Spec]]
+1. [[Tutorial: Immediate Given]]
 1. [[Tutorial: Inherited When]]
 
