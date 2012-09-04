@@ -41,9 +41,9 @@ describe "Character can be damaged" do
   Given(:attacker) { Character.new("Attacker") }
   Given(:defender) { Character.new("Defender") }
   Given(:original_hp) { defender.hit_points }
-  Given(:high_dice_roll) { 19 }
+  Given(:winning_dice_roll) { 19 }
 
-  When { attacker.attack(defender, high_dice_roll) }
+  When { attacker.attack(defender, winning_dice_roll) }
 
   Then { defender.hit_points.should == original_hp - 1 }
 end
@@ -68,9 +68,9 @@ describe "Character can be damaged" do
   Given(:attacker) { Character.new("Attacker") }
   Given(:defender) { Character.new("Defender") }
   Given!(:original_hp) { defender.hit_points }
-  Given(:high_dice_roll) { 19 }
+  Given(:winning_dice_roll) { 19 }
 
-  When { attacker.attack(defender, high_dice_roll) }
+  When { attacker.attack(defender, winning_dice_roll) }
 
   Then { defender.hit_points.should == original_hp - 1 }
 end
