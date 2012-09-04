@@ -2,5 +2,8 @@
 
 Let's work through an example of using RSpec/Given in a more or less real example.  We will use examples from the [EverCreft-Kata project](https://github.com/walterg2/EverCraft-Kata) by Guy Royse (@guyroyse) and George Walters II (@walterg2).
 
-[[Tutorial: Simple Spec]]
+## Tutorial Table of Contents
+
+1. [[Tutorial: Simple Spec]]
+1. [[Tutorial: Inherited When]]
 
