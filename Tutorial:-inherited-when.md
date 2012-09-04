@@ -8,26 +8,26 @@ Let's add them to our spec using nested context blocks.
 
 ```ruby
 describe "Character can be damaged" do
+  LOSING_DICE_ROLL = 2
+  WINNING_DICE_ROLL = 19
+  CRITICAL_DICE_ROLL = 20
+
   Given(:attacker) { Character.new("Attacker") }
   Given(:defender) { Character.new("Defender") }
   Given!(:original_hp) { defender.hit_points }
 
-  Given(:losing_dice_roll) { 2 }
-  Given(:winning_dice_roll) { 19 }
-  Given(:critical_dice_roll) { 20 }
-
   context "when the attacker misses" do
-    When { attacker.attack(defender, losing_dice_roll) }
+    When { attacker.attack(defender, LOSING_DICE_ROLL) }
     Then { defender.hit_points.should == original_hp }
   end
 
   context "when the attacker hits" do
-    When { attacker.attack(defender, winning_dice_roll) }
+    When { attacker.attack(defender, WINNING_DICE_ROLL) }
     Then { defender.hit_points.should == original_hp - 1 }
   end
 
   context "when the attacker gets a critical hit" do
-    When { attacker.attack(defender, critical_dice_roll) }
+    When { attacker.attack(defender, CRITICAL_DICE_ROLL) }
     Then { defender.hit_points.should == original_hp - 2 }
   end
 end
@@ -41,29 +41,29 @@ Also notice how each of the nested contexts are just a minor variation on the ba
 
 ```ruby
 describe "Character can be damaged" do
+  LOSING_DICE_ROLL = 2
+  WINNING_DICE_ROLL = 19
+  CRITICAL_DICE_ROLL = 20
+
   Given(:attacker) { Character.new("Attacker") }
   Given(:defender) { Character.new("Defender") }
   Given!(:original_hp) { defender.hit_points }
-
-  Given(:losing_dice_roll) { 2 }
-  Given(:winning_dice_roll) { 19 }
-  Given(:critical_dice_roll) { 20 }
 
   Given(:change_in_hp) { defenders.hit_points - original_hp }
   When { attacker.attack(defender, dice_value) }
 
   context "when the attacker misses" do
-    Given(:dice_value) { losing_dice_value }
+    Given(:dice_value) { LOSING_DICE_ROLL }
     Then { change_in_hp.should == 0 }
   end
 
   context "when the attacker hits" do
-    Given(:dice_value) { losing_dice_value }
+    Given(:dice_value) { WINNING_DICE_ROLL }
     Then { change_in_hp.should == -1 }
   end
 
   context "when the attacker gets a critical hit" do
-    Given(:dice_value) { losing_dice_value }
+    Given(:dice_value) { CRITICAL_DICE_ROLL }
     Then { change_in_hp.should == -2 }
   end
 end
