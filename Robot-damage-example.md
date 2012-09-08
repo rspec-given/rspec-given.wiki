@@ -41,7 +41,7 @@ This annotated example was taken from a programmable robot kata.  This spec deal
 
 Line 5: The robot runner is responsible for interfacing the Robot AI (not shown here for brevity) and the robot simulation framework.  Here we create a single runner for testing.
 
-Line 7: The robot runner defines a boolean method named "dead?" that should be true whenever the energy level drops below zero. By specifying an invariant here, we specify the this relationship between energy_level and dead? should hold true for all the scenarios in this specification.
+Line 7: The robot runner defines a boolean method named "dead?" that should be true whenever the energy level drops below zero. By specifying that the two are equivalent here in an invariant, we hold that this relationship between energy_level and dead? should hold true for all the scenarios in this specification.
 
 Line 9: The following specification applies when a robot is hit by a bullet.
 
