@@ -1,48 +1,35 @@
-# 
+# Robot Damage Example
 
+This annotated example was taken from a programatic robots Kata.  This spec deals with the damage dealt to a robot when it gets hit with a bullet.
 
 ```ruby
-
-require 'spec_helper'
-require 'botlab/robot_runner'
-
-describe RobotRunner do
-  class SampleRobot
-    include Robot
-  end
-
-  Given(:side) { 800 }
-  Given(:battlefield) { Battlefield.new(side, side, 1000, 123) }
-  Given(:robot) { SampleRobot.new }
-  Given(:runner) { RobotRunner.new(robot, battlefield) }
-
-  Invariant { runner.dead == (runner.energy == 0) }
-
-  describe "Initial Conditions" do
-    Then { runner.gun_heat.should == 3 }
-    Then { runner.energy.should == 100 }
-  end
-
-  context "when hit" do
-    Given!(:original_energy) { runner.energy }
-    Given(:bullet) { flexmock(:on, Bullet) }
-    Given { bullet.should_receive(energy: bullet_energy) }
-
-    When(:result) { runner.hit(bullet) }
-
-    Invariant { result.should == bullet_energy }
-    Invariant { runner.energy.should == original_energy - bullet_energy }
-
-    context "lightly" do
-      Given(:bullet_energy) { 5 }
-      Then { runner.should_not be_dead }
-    end
-
-    context "hard" do
-      Given(:bullet_energy) { original_energy + 1}
-      Then { runner.should be_dead }
-    end
-  end
-
-end
+01) require 'spec_helper'
+02) require 'botlab/robot_runner'
+03)
+04) describe RobotRunner do
+05)   Given(:runner) { RobotRunner.new }
+06) 
+07)   Invariant { runner.dead == (runner.energy == 0) }
+08) 
+09)   context "when hit" do
+10)     Given!(:original_energy) { runner.energy }
+11)     Given(:bullet) { flexmock(:on, Bullet) }
+12)     Given { bullet.should_receive(energy: bullet_energy) }
+13) 
+14)     When(:result) { runner.hit(bullet) }
+15) 
+16)     Invariant { result.should == bullet_energy }
+17)     Invariant { runner.energy.should == original_energy - bullet_energy }
+18) 
+19)     context "lightly" do
+20)       Given(:bullet_energy) { 5 }
+21)       Then { runner.should_not be_dead }
+22)     end
+23) 
+24)     context "hard" do
+25)       Given(:bullet_energy) { original_energy + 1}
+26)       Then { runner.should be_dead }
+27)     end
+28)   end
+29) end
 ```
