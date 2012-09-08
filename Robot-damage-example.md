@@ -1,6 +1,6 @@
 # Robot Damage Example
 
-This annotated example was taken from a programatic robots Kata.  This spec deals with the damage dealt to a robot when it gets hit with a bullet.
+This annotated example was taken from a programmable robot Kata.  This spec deals with the damage dealt to a robot when it gets hit with a bullet.
 
 ```ruby
 01) require 'spec_helper'
