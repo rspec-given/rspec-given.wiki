@@ -9,7 +9,7 @@ This annotated example was taken from a programmable robot kata.  This spec deal
 04) describe RobotRunner do
 05)   Given(:runner) { RobotRunner.new }
 06) 
-07)   Invariant { runner.dead?.should == (runner.energy < 0) }
+07)   Invariant { (runner.energy < 0).should == runner.dead? }
 08) 
 09)   context "when hit" do
 10)     Given!(:original_energy) { runner.energy }
@@ -64,4 +64,3 @@ Line 20: With that amount of energy, the robot will not be dead.  At this point,
 Line 23-26: Another nested scenario, this time exploring what happens when the robots energy level is reduced to zero.  All the invariants apply here as well.
 
 Lines 28-31: The final scenario where we explore reducing the robots energy to below zero. Again, the invariants are applied here.
-
