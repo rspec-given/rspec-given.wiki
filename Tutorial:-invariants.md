@@ -54,8 +54,6 @@ describe "Character can be damaged" do
   Given(:defender) { Character.new("Defender") }
   Given!(:original_hp) { defender.hit_points }
 
-  Invariant { defender.should be_alive }
-
   When { attacker.attack(defender, dice_value) }
   Given(:change_in_hp) { defenders.hit_points - original_hp }
 
