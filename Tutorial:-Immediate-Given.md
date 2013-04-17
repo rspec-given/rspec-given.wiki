@@ -70,7 +70,7 @@ Our improved spec now looks like this.
 
 ```ruby
 describe "Character can be damaged" do
-  WINNING_DICE_ROLL = 2
+  WINNING_DICE_ROLL = 19
 
   Given(:attacker) { Character.new("Attacker") }
   Given(:defender) { Character.new("Defender") }
