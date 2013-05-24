@@ -1,4 +1,4 @@
 # More Examples
 
 * [[Robot Damage Example]]
-* [[Invariants Example]] (Reducible Expressions)
+* [[Semantic Expression Examples]] -- These examples are based on the Expression tree objects from XXX.
