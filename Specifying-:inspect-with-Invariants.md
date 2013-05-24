@@ -1,6 +1,6 @@
 # Small Step Semantics
 
-I'm working through Tom Stuart's book[_Understanding Computation_](http://www.amazon.com/Understanding-Computation-ebook/dp/B00CT3C4IM/ref=sr_1_1).  In the chapter on semantics, he uses expression trees to illustrate the different ways of specifying semantics.
+In Tom Stuart's book [_Understanding Computation_](http://www.amazon.com/Understanding-Computation-ebook/dp/B00CT3C4IM/ref=sr_1_1), he uses expression trees to illustrate the different ways of specifying semantics.
 
 Here are a few some examples of Number and Variable expressions:
 
