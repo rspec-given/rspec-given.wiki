@@ -34,3 +34,8 @@ end
 
 The by using a "==" in the invariant, we are saying that the definition of :reducible? is that DoNothing statements are not reducible, but everything else is.  Here we can capture that logic that states truth about all Statements in one spot.  Without invariants, we would have to examine each and every statement description to see what it said about the reducibility of that statement.
 
+In the future when we add new types of statements, the invariant will ensure that the new statements will properly be reducible as well.
+
+***
+
+Return to [[Semantic Expression Examples]]
