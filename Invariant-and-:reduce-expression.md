@@ -6,7 +6,9 @@ When reducing expressions and statements in Tom's Semantic Expressions, the :red
   new_expression, new_environment = expression.reduce(environment)
 ```
 
-Now, in this scheme only statements (e.g. the Assign statement) can change or modify the environment.  True expressions (e.g. Numbers, Variables, Add, Multiply) only return new expressions and _never_ change the environment.  I call these expressions that leave the environment unchanged ReducibleExpressions and I created a module that implemented a common reduce method:
+Returning two items is awkward, and only statements really need to worry about returning anything other than the original environment (Assign statements return a modified environment).  
+
+To simplify the implementation of pure expressions (that don't change the environment), I created a module that implemented a common reduce method:
 
 ```ruby
 module ReducibleExpression
@@ -32,9 +34,9 @@ class Add < Struct.new(:left, :right)
 end
 ```
 
-A reducible expression must not only implement the :reduce method, it must also implement the :reduce_expression method (so that reducing an Add expression won't fail mysteriously).
+A reducible expression does not need to directly implement the :reduce method (that's provided by the module), but it must also implement the :reduce_expression method.  Failure to implement :reduce_expression will cause other expressions to fail (e.g. the Add expression assumes its subexpressions provide a :reduce_expression).
 
-Here's one way to capture that requirement in an invariant:
+Here's one way to insure that reducible expressions implement that method:
 
 ```ruby
 describe "Expressions" do
