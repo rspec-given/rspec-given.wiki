@@ -2,5 +2,6 @@ I'm working through Tom Stuart's book[_Understanding Computation_](http://www.am
 
 Note that the expressions used in the examples below are only loosely based on Tom's code from the book.
 
-* [[Specifying :inspect with Invariants]]
+* [[Invariant and :inspect]]
+* [[Invariant and :reducible?]]
 * [[Using let and Given Together]]
