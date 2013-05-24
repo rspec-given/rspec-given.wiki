@@ -35,7 +35,34 @@ describe "Expressions" do
   describe Variable do
     Given(:expr) { Variable.new(:x) }
     Then { expr.to_s == "x" }
-    Then { expr.to_s == "«x»" }
+    Then { expr.inspect == "«x»" }
   end
 end
 ```
+
+This is a good spec (as far as :to_s and :inspect are concerned), but we can make the spec a bit stronger.  For _every_ expression, the inspect string will _always_ be the same as the :to_s string, but surrounded with guillemets.  Let's make that explicit in the spec.
+
+```ruby
+describe "Expressions" do
+  Invariant { expr.inspect == "«#{self}»" }
+
+  describe Number do
+    Given(:expr) { Number.new(5) }
+    Then { expr.to_s == "5" }
+  end
+
+  describe Bool do
+    Given(:expr) { Bool.new(true) }
+    Then { expr.to_s == "true" }
+  end
+
+  describe Variable do
+    Given(:expr) { Variable.new(:x) }
+    Then { expr.to_s == "x" }
+  end
+end
+```
+
+This shortens the spec a bit, but that's not what's important.  More importantly, the spec now says something about _all_ expressions.  Every expression will have a conforming :inspect method.  If we add a new expression type, and forget to say anything about the :inspect method, the invariant will automatically remind us that we forgot something.
+
+This is the power of invariants, the ability to specify something in a broader context than just the current object.
