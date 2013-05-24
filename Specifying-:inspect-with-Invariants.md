@@ -66,3 +66,7 @@ end
 This shortens the spec a bit, but that's not what's important.  More importantly, the spec now says something about _all_ expressions.  Every expression will have a conforming :inspect method.  If we add a new expression type, and forget to say anything about the :inspect method, the invariant will automatically remind us that we forgot something.
 
 This is the power of invariants, the ability to specify something in a broader context than just the current object.
+
+***
+
+Go back to [[Semantic Expression Examples]]
