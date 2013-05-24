@@ -23,3 +23,11 @@ class Object
   end
 end
 ```
+
+## Usage:
+
+```ruby
+  (client.rich?).implies(client.money > LOTS)
+  (! expression.reducible?).implies { expect { expression.reduce() }.to raise_error }
+```
+  
