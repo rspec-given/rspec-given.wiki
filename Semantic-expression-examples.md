@@ -4,4 +4,5 @@ Note that the expressions used in the examples below are only loosely based on T
 
 * [[Invariant and :inspect]]
 * [[Invariant and :reducible?]]
+* [[Invariant and :reduce_expression]]
 * [[Using let and Given Together]]
