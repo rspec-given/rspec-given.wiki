@@ -1,68 +1,69 @@
-# Ensuring that Reducible Expressions implement :reduce_expression
+## Some Expressions and Statements are Reducible ...
 
-When reducing expressions and statements in Tom's Semantic Expressions, the :reduce method is used like this:
+... but others aren't.
 
-```ruby
-  new_expression, new_environment = expression.reduce(environment)
+In the small-step semantics model, each AST is reduced one step at a time, producing a new reduced AST. This continues  until it produces an AST that cannot be reduced.
+
+Here are the steps for reducing an expression like «2 * 3 + 4»:
+
+```
+expr = Add.new(Multiply.new(Number.new(2), Number.new(3)), Number.new(4))
+expr                                # => «2 * 3 + 4»
+expr = expr.reduce_expression({})   # => «6 + 4»
+expr = expr.reduce_expression({})   # => «10»
+expr.class                          # => Number
 ```
 
-Returning two items is awkward, and only statements really need to worry about returning anything other than the original environment (Assign statements return a modified environment).  
+At this point the expression is reduced as far as it can go.  The final expression is a Number; and Number and Bool expressions, along with DoNothing statements are irreducible.
 
-To simplify the implementation of pure expressions (that don't change the environment), I created a module that implemented a common reduce method:
-
-```ruby
-module ReducibleExpression
-  def reducible?
-    true
-  end
-  def reduce(environment)
-    [reduce_expression(environment), environment]
-  end
-end
-
-class Add < Struct.new(:left, :right)
-  include ReducibleExpression
-  def reduce_expression(environment)
-    if left.reducible?
-      Add.new(left.reduce_expression(environment), right)
-    elsif right.reducible?
-      Add.new(left, right.reduce_expression(environment))
-    else
-      Number.new(left.value + right.value)
-    end
-  end
-end
-```
-
-A reducible expression does not need to directly implement the :reduce method (that's provided by the module), but it must also implement the :reduce_expression method.  Failure to implement :reduce_expression will cause other expressions to fail (e.g. the Add expression assumes its subexpressions provide a :reduce_expression).
-
-Here's one way to insure that reducible expressions implement that method:
-
-```ruby
-describe "Expressions" do
-  Invariant { expr.reducible?.implies expr.respond_to?(:reduce_expression) }
-
-  describe Number do ... end
-  describe Bool do ... end
-  describe Variable do ... end
-  describe Add do ... end
-end
-```
-
-This invariant says that if an expression is reducible, then it must implement the :reduce_expression.  Unfortunately Ruby doesn't supply an :implies method, but I find it to be invaluable in these kinds of assertions.  You can find an implementation of implies on the [[Implies Implementation]] page.
-
-Suppose I wanted to impose a "quality of implementation" constraint in my spec.  For example, if an expression is not reducible, then it should fail with an exception if reduce is called.  Here's how that might be done:
+Calling :reduce_expression on on that final expr is undefined and erroneous. The programmer is _supposed_ to check :reducible? before calling :reduce_expression or :reduce.  However, as a quality of implementation issue, we would like to specify that calling :reduce_expression on irreducible expressions fails with an exception.  We can capture that intent with an invariant.
 
 ```ruby
 describe "Expressions" do
   Invariant {
     (! expr.reducible?).implies {
-      lambda { expr.reduce({}) }.should raise_error(/not reducible/i)
+      lambda { expr.reduce_expression({}) }.should raise_error(/not reducible/i)
     }
   }
+
+  describe Number do
+    Given(:expr) { Number.new(5) }
+    ...
+  end
+
+  describe Bool do
+    Given(:expr) { Bool.new(false) }
+    ...
+  end
+
+  describe Variable do
+    Given(:expr) { Variable.new(:x) }
+    ...
+  end
   ...
 end
-``` 
+
+describe "Statements" do
+  Invariant {
+    (! stmt.reducible?).implies {
+      lambda { stmt.reduce({}) }.should raise_error(/not reducible/i)
+    }
+  }
+
+  describe DoNothing do 
+    Given(:stmt) { DoNothing.new }
+    ...
+  end
+
+  describe Assign do
+    Given(:stmt) { Assign.new(:x, Number.new(3)) }
+    ...
+  end
+  ...
+end
+```
+
+Note that we are using :implies in the invariant assertions.  :implies is not supplied with the Ruby language, so we have to roll our own.  You can see the details on the [[Implies Implementation]] page.
 
 ***
 
