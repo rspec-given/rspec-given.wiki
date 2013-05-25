@@ -33,6 +33,8 @@ class Object
 end
 
 describe "Expressions" do
+  Given(:initial_env) { { y: Number.new(100) } }
+
   Invariant { expr.inspect == "«#{expr}»" }
   Invariant {
     expr.reducible? == ! [Number, Bool].include?(expr.class)
@@ -77,11 +79,11 @@ describe "Expressions" do
 
     describe "#reduce" do
       Given(:reducible) { Add.new(Number.new(1), Number.new(2)) }
-      When(:result) { expr.reduce({}) }
+      When(:result) { expr.reduce(initial_env) }
       let(:reduced_expression)  { result[0].inspect }
       let(:reduced_environment) { result[1] }
 
-      Invariant { reduced_environment == {} }
+      Invariant { reduced_environment == initial_env }
 
       context "where the nothing is reducible" do
         Given(:expr) { Add.new(Number.new(2), Number.new(3)) }
@@ -106,11 +108,11 @@ describe "Expressions" do
 
     describe "#reduce" do
       Given(:reducible) { Add.new(Number.new(1), Number.new(2)) }
-      When(:result) { expr.reduce({}) }
+      When(:result) { expr.reduce(initial_env) }
       let(:reduced_expression)  { result[0].inspect }
       let(:reduced_environment) { result[1] }
 
-      Invariant { reduced_environment == {} }
+      Invariant { reduced_environment == initial_env }
 
       context "where the nothing is reducible" do
         Given(:expr) { Multiply.new(Number.new(2), Number.new(3)) }
@@ -135,11 +137,11 @@ describe "Expressions" do
 
     describe "#reduce" do
       Given(:reducible) { Add.new(Number.new(1), Number.new(2)) }
-      When(:result) { expr.reduce({}) }
+      When(:result) { expr.reduce(initial_env) }
       let(:reduced_expression)  { result[0].inspect }
       let(:reduced_environment) { result[1] }
 
-      Invariant { reduced_environment == {} }
+      Invariant { reduced_environment == initial_env }
 
       context "where the result is true" do
         Given(:expr) { LessThan.new(Number.new(2), Number.new(3)) }
@@ -165,6 +167,8 @@ describe "Expressions" do
 end
 
 describe "Statements" do
+  Given(:initial_env) { { y: Number.new(100) } }
+
   Invariant { stmt.inspect == "«#{stmt}»" }
   Invariant {
     stmt.reducible? == ! stmt.is_a?(DoNothing)
@@ -185,7 +189,6 @@ describe "Statements" do
     Then { stmt == Assign.new(:x, five) }
 
     describe "#reduce" do
-      Given(:initial_env) { { y: Number.new(100) } }
       When(:result) { stmt.reduce(initial_env) }
       let(:reduced_statement)   { result[0].inspect }
       let(:reduced_environment) { result[1] }
@@ -208,7 +211,6 @@ describe "Statements" do
     Then { stmt.to_s == "if (0 < 1) { x = 0 } else { x = 1 }" }
 
     describe "#reduce" do
-      Given(:initial_env) { { y: Number.new(100) } }
       When(:result) { stmt.reduce(initial_env) }
       let(:reduced_statement)   { result[0].inspect }
       let(:reduced_environment) { result[1] }
@@ -245,7 +247,6 @@ describe "Statements" do
     Then { stmt.to_s == "x = 1; y = 1" }
 
     describe "#reduce" do
-      Given(:initial_env) { { y: Number.new(100) } }
       When(:result) { stmt.reduce(initial_env) }
       let(:reduced_statement)   { result[0].inspect }
       let(:reduced_environment) { result[1] }
@@ -274,7 +275,6 @@ describe "Statements" do
     Then { stmt.to_s == "while (x < 3) { x = x + 2 }" }
 
     describe "#reduce" do
-      Given(:initial_env) { { y: Number.new(100) } }
       When(:result) { stmt.reduce(initial_env) }
       let(:reduced_statement)   { result[0].inspect }
       let(:reduced_environment) { result[1] }
