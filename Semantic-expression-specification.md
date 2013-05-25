@@ -51,7 +51,7 @@ describe "Expressions" do
   }
   Invariant {
     (! expr.reducible?).implies {
-      lambda { expr.reduce_expression({}) }.should raise_error(/not reducible/i)
+      expect { expr.reduce_expression({}) }.to raise_error(/not reducible/i)
     }
   }
 
@@ -293,7 +293,7 @@ describe "Statements" do
   }
   Invariant {
     (! stmt.reducible?).implies {
-      lambda { stmt.reduce({}) }.should raise_error(/not reducible/i)
+      expect { stmt.reduce({}) }.to raise_error(/not reducible/i)
     }
   }
 
