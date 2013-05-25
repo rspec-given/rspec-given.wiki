@@ -33,12 +33,12 @@ class Object
 end
 
 describe "Expressions" do
-  Given(:one) { Number.new(1) }
-  Given(:two) { Number.new(2) }
-  Given(:three) { Number.new(3) }
-  Given(:four) { Number.new(4) }
-  Given(:five) { Number.new(5) }
-  Given(:ten) { Number.new(10) }
+  Given(:one)     { Number.new(1) }
+  Given(:two)     { Number.new(2) }
+  Given(:three)   { Number.new(3) }
+  Given(:four)    { Number.new(4) }
+  Given(:five)    { Number.new(5) }
+  Given(:ten)     { Number.new(10) }
   Given(:hundred) { Number.new(100) }
 
   Given(:initial_env) { { y: hundred } }
@@ -297,12 +297,17 @@ describe "Statements" do
 end
 
 describe Machine do
-  Given(:one)   { Number.new(1) }
-  Given(:two)   { Number.new(2) }
-  Given(:three) { Number.new(3) }
-  Given(:four)  { Number.new(4) }
-  Given(:mul12)  { Multiply.new(one, two) }
-  Given(:mul34)  { Multiply.new(three, four) }
+  Given(:one)    { Number.new(1) }
+  Given(:two)    { Number.new(2) }
+  Given(:three)  { Number.new(3) }
+  Given(:four)   { Number.new(4) }
+  Given(:five)   { Number.new(5) }
+  Given(:six)    { Number.new(6) }
+  Given(:twelve) { Number.new(12) }
+
+  Given(:mul12) { Multiply.new(one, two) }
+  Given(:mul34) { Multiply.new(three, four) }
+
   Given(:initial_env) { {} }
 
   describe "#reduce" do
@@ -353,14 +358,10 @@ describe Machine do
           "«do-nothing»"
         ]
       }
-      Then { envs == [{}, {}, {x: Number.new(12)}] }
+      Then { envs == [{}, {}, {x: twelve}] }
     end
 
     context "where we loop" do
-      Given(:two)         { Number.new(2) }
-      Given(:four)        { Number.new(4) }
-      Given(:five)        { Number.new(5) }
-      Given(:six)         { Number.new(6) }
       Given(:varx)        { Variable.new(:x) }
       Given(:condition)   { LessThan.new(varx, five) }
       Given(:body)        { Assign.new(:x, Add.new(varx, two)) }
