@@ -10,6 +10,9 @@ require 'semantics'
 
 RSpec::Given.use_natural_assertions
 
+
+# Helper classes and methods -------------------------------------------
+
 class FalseClass
   def implies(consequent=false)
     true
@@ -32,16 +35,15 @@ class Object
   end
 end
 
-describe "Expressions" do
-  Given(:one)     { Number.new(1) }
-  Given(:two)     { Number.new(2) }
-  Given(:three)   { Number.new(3) }
-  Given(:four)    { Number.new(4) }
-  Given(:five)    { Number.new(5) }
-  Given(:ten)     { Number.new(10) }
-  Given(:hundred) { Number.new(100) }
+def num(number)
+  Number.new(number)
+end
 
-  Given(:initial_env) { { y: hundred } }
+
+# Expressions ----------------------------------------------------------
+
+describe "Expressions" do
+  Given(:initial_env) { { y: num(100) } }
 
   Invariant { expr.inspect == "«#{expr}»" }
   Invariant {
@@ -55,7 +57,7 @@ describe "Expressions" do
   }
 
   describe Number do
-    Given(:expr) { five }
+    Given(:expr) { num(5) }
     Then { expr.to_s == "5" }
   end
 
@@ -70,7 +72,7 @@ describe "Expressions" do
     Then { expr.to_s == "x" }
 
     describe "#reduce" do
-      Given(:initial_env) { { x: four } }
+      Given(:initial_env) { { x: num(4) } }
       When(:result) { expr.reduce(initial_env) }
       let(:reduced_expression)  { result[0].inspect }
       let(:reduced_environment) { result[1] }
@@ -81,11 +83,11 @@ describe "Expressions" do
   end
 
   describe Add do
-    Given(:expr) { Add.new(two, three) }
+    Given(:expr) { Add.new(num(2), num(3)) }
     Then { expr.to_s == "2 + 3" }
 
     describe "#reduce" do
-      Given(:reducible) { Add.new(one, two) }
+      Given(:reducible) { Add.new(num(1), num(2)) }
       When(:result) { expr.reduce(initial_env) }
       let(:reduced_expression)  { result[0].inspect }
       let(:reduced_environment) { result[1] }
@@ -93,28 +95,28 @@ describe "Expressions" do
       Invariant { reduced_environment == initial_env }
 
       context "where the nothing is reducible" do
-        Given(:expr) { Add.new(two, three) }
+        Given(:expr) { Add.new(num(2), num(3)) }
         Then { reduced_expression == "«5»" }
       end
 
       context "where the left is reducible" do
-        Given(:expr) { Add.new(reducible, ten) }
+        Given(:expr) { Add.new(reducible, num(10)) }
         Then { reduced_expression == "«3 + 10»" }
       end
 
       context "where the right is reducible" do
-        Given(:expr) { Add.new(ten, reducible) }
+        Given(:expr) { Add.new(num(10), reducible) }
         Then { reduced_expression == "«10 + 3»" }
       end
     end
   end
 
   describe Multiply do
-    Given(:expr) { Multiply.new(two, three) }
+    Given(:expr) { Multiply.new(num(2), num(3)) }
     Then { expr.to_s == "2 * 3" }
 
     describe "#reduce" do
-      Given(:reducible) { Add.new(one, two) }
+      Given(:reducible) { Add.new(num(1), num(2)) }
       When(:result) { expr.reduce(initial_env) }
       let(:reduced_expression)  { result[0].inspect }
       let(:reduced_environment) { result[1] }
@@ -122,28 +124,28 @@ describe "Expressions" do
       Invariant { reduced_environment == initial_env }
 
       context "where the nothing is reducible" do
-        Given(:expr) { Multiply.new(two, three) }
+        Given(:expr) { Multiply.new(num(2), num(3)) }
         Then { reduced_expression == "«6»" }
       end
 
       context "where the left is reducible" do
-        Given(:expr) { Multiply.new(reducible, ten) }
+        Given(:expr) { Multiply.new(reducible, num(10)) }
         Then { reduced_expression == "«3 * 10»" }
       end
 
       context "where the right is reducible" do
-        Given(:expr) { Multiply.new(ten, reducible) }
+        Given(:expr) { Multiply.new(num(10), reducible) }
         Then { reduced_expression == "«10 * 3»" }
       end
     end
   end
 
   describe LessThan do
-    Given(:expr) { LessThan.new(two, three) }
+    Given(:expr) { LessThan.new(num(2), num(3)) }
     Then { expr.to_s == "2 < 3" }
 
     describe "#reduce" do
-      Given(:reducible) { Add.new(one, two) }
+      Given(:reducible) { Add.new(num(1), num(2)) }
       When(:result) { expr.reduce(initial_env) }
       let(:reduced_expression)  { result[0].inspect }
       let(:reduced_environment) { result[1] }
@@ -151,37 +153,33 @@ describe "Expressions" do
       Invariant { reduced_environment == initial_env }
 
       context "where the result is true" do
-        Given(:expr) { LessThan.new(two, three) }
+        Given(:expr) { LessThan.new(num(2), num(3)) }
         Then { reduced_expression == "«true»" }
       end
 
       context "where the result is false" do
-        Given(:expr) { LessThan.new(four, three) }
+        Given(:expr) { LessThan.new(num(4), num(3)) }
         Then { reduced_expression == "«false»" }
       end
 
       context "where the left is reducible" do
-        Given(:expr) { LessThan.new(reducible, ten) }
+        Given(:expr) { LessThan.new(reducible, num(10)) }
         Then { reduced_expression == "«3 < 10»" }
       end
 
       context "where the right is reducible" do
-        Given(:expr) { LessThan.new(ten, reducible) }
+        Given(:expr) { LessThan.new(num(10), reducible) }
         Then { reduced_expression == "«10 < 3»" }
       end
     end
   end
 end
 
-describe "Statements" do
-  Given(:zero)    { Number.new(0) }
-  Given(:one)     { Number.new(1) }
-  Given(:two)     { Number.new(2) }
-  Given(:three)   { Number.new(3) }
-  Given(:five)    { Number.new(5) }
-  Given(:hundred) { Number.new(100) }
 
-  Given(:initial_env) { { y: hundred } }
+# Statements -----------------------------------------------------------
+
+describe "Statements" do
+  Given(:initial_env) { { y: num(100) } }
 
   Invariant { stmt.inspect == "«#{stmt}»" }
   Invariant {
@@ -197,7 +195,7 @@ describe "Statements" do
   end
 
   describe Assign do
-    Given(:stmt) { Assign.new(:x, five) }
+    Given(:stmt) { Assign.new(:x, num(5)) }
 
     Then { stmt.to_s == "x = 5" }
 
@@ -207,16 +205,16 @@ describe "Statements" do
       let(:reduced_environment) { result[1] }
 
       Then { reduced_statement == "«do-nothing»" }
-      Then { reduced_environment ==  initial_env.merge(x: five) }
+      Then { reduced_environment ==  initial_env.merge(x: num(5)) }
     end
   end
 
   describe If do
-    Given(:left)        { zero }
-    Given(:right)       { one }
+    Given(:left)        { num(0) }
+    Given(:right)       { num(1) }
     Given(:condition)   { LessThan.new(left, right) }
-    Given(:consequence) { Assign.new(:x, zero) }
-    Given(:alternative) { Assign.new(:x, one) }
+    Given(:consequence) { Assign.new(:x, num(0)) }
+    Given(:alternative) { Assign.new(:x, num(1)) }
     Given(:stmt)        { If.new(condition, consequence, alternative) }
 
     Then { stmt.to_s == "if (0 < 1) { x = 0 } else { x = 1 }" }
@@ -250,8 +248,8 @@ describe "Statements" do
   end
 
   describe Sequence do
-    Given(:first)  { Assign.new(:x, one) }
-    Given(:second) { Assign.new(:y, one) }
+    Given(:first)  { Assign.new(:x, num(1)) }
+    Given(:second) { Assign.new(:y, num(1)) }
     Given(:stmt)   { Sequence.new(first, second) }
 
     Then { stmt.to_s == "x = 1; y = 1" }
@@ -263,7 +261,7 @@ describe "Statements" do
 
       context "where first statement is reducible" do
         Then { reduced_statement == "«do-nothing; y = 1»" }
-        Then { reduced_environment == initial_env.merge(x: one) }
+        Then { reduced_environment == initial_env.merge(x: num(1)) }
       end
 
       context "where first statement is not reducible" do
@@ -276,8 +274,8 @@ describe "Statements" do
 
   describe While do
     Given(:xvar)      { Variable.new(:x) }
-    Given(:condition) { LessThan.new(xvar, three) }
-    Given(:body)      { Assign.new(:x, Add.new(xvar, two)) }
+    Given(:condition) { LessThan.new(xvar, num(3)) }
+    Given(:body)      { Assign.new(:x, Add.new(xvar, num(2))) }
     Given(:stmt)      { While.new(condition, body) }
 
     Then { stmt.to_s == "while (x < 3) { x = x + 2 }" }
@@ -296,17 +294,12 @@ describe "Statements" do
   end
 end
 
-describe Machine do
-  Given(:one)    { Number.new(1) }
-  Given(:two)    { Number.new(2) }
-  Given(:three)  { Number.new(3) }
-  Given(:four)   { Number.new(4) }
-  Given(:five)   { Number.new(5) }
-  Given(:six)    { Number.new(6) }
-  Given(:twelve) { Number.new(12) }
 
-  Given(:mul12) { Multiply.new(one, two) }
-  Given(:mul34) { Multiply.new(three, four) }
+# Virtual Machine ------------------------------------------------------
+
+describe Machine do
+  Given(:mul12) { Multiply.new(num(1), num(2)) }
+  Given(:mul34) { Multiply.new(num(3), num(4)) }
 
   Given(:initial_env) { {} }
 
@@ -336,7 +329,7 @@ describe Machine do
     end
 
     context "where we compare" do
-      Given(:expression) { LessThan.new(two, mul34) }
+      Given(:expression) { LessThan.new(num(2), mul34) }
       Then { result.inspect == "«true»" }
       Then {
         steps == [
@@ -358,15 +351,15 @@ describe Machine do
           "«do-nothing»"
         ]
       }
-      Then { envs == [{}, {}, {x: twelve}] }
+      Then { envs == [{}, {}, {x: num(12)}] }
     end
 
     context "where we loop" do
       Given(:varx)        { Variable.new(:x) }
-      Given(:condition)   { LessThan.new(varx, five) }
-      Given(:body)        { Assign.new(:x, Add.new(varx, two)) }
+      Given(:condition)   { LessThan.new(varx, num(5)) }
+      Given(:body)        { Assign.new(:x, Add.new(varx, num(2))) }
       Given(:expression)  { While.new(condition, body) }
-      Given(:initial_env) { { x: four } }
+      Given(:initial_env) { { x: num(4) } }
 
       Then { result.inspect == "«do-nothing»" }
       Then {
@@ -386,7 +379,7 @@ describe Machine do
           "«do-nothing»",
         ]
       }
-      Then { envs.all? { |env| env == { x: four } || env == { x: six } } }
+      Then { envs.all? { |env| env == { x: num(4) } || env == { x: num(6) } } }
     end
   end
 end
