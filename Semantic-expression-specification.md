@@ -47,12 +47,11 @@ describe "Expressions" do
 
   Invariant { expr.inspect == "«#{expr}»" }
   Invariant {
-    expr.reducible? == ! [Number, Bool].include?(expr.class)
+    expr.reducible? != [Number, Bool].include?(expr.class)
   }
-  Invariant { expr.reducible?.implies expr.respond_to?(:reduce_expression) }
   Invariant {
     (! expr.reducible?).implies {
-      lambda { expr.reduce({}) }.should raise_error(/not reducible/i)
+      lambda { expr.reduce_expression({}) }.should raise_error(/not reducible/i)
     }
   }
 
@@ -71,14 +70,11 @@ describe "Expressions" do
 
     Then { expr.to_s == "x" }
 
-    describe "#reduce" do
+    describe "#reduce_expression" do
       Given(:initial_env) { { x: num(4) } }
-      When(:result) { expr.reduce(initial_env) }
-      let(:reduced_expression)  { result[0].inspect }
-      let(:reduced_environment) { result[1] }
+      When(:result) { expr.reduce_expression(initial_env) }
 
-      Then { reduced_expression == "«4»" }
-      Then { reduced_environment == initial_env }
+      Then { result.inspect == "«4»" }
     end
   end
 
@@ -86,28 +82,37 @@ describe "Expressions" do
     Given(:expr) { Add.new(num(2), num(3)) }
     Then { expr.to_s == "2 + 3" }
 
-    describe "#reduce" do
+    describe "#reduce_expression" do
       Given(:reducible) { Add.new(num(1), num(2)) }
-      When(:result) { expr.reduce(initial_env) }
-      let(:reduced_expression)  { result[0].inspect }
-      let(:reduced_environment) { result[1] }
-
-      Invariant { reduced_environment == initial_env }
+      When(:result) { expr.reduce_expression(initial_env) }
 
       context "where the nothing is reducible" do
         Given(:expr) { Add.new(num(2), num(3)) }
-        Then { reduced_expression == "«5»" }
+        Then { result.inspect == "«5»" }
       end
 
       context "where the left is reducible" do
         Given(:expr) { Add.new(reducible, num(10)) }
-        Then { reduced_expression == "«3 + 10»" }
+        Then { result.inspect == "«3 + 10»" }
       end
 
       context "where the right is reducible" do
         Given(:expr) { Add.new(num(10), reducible) }
-        Then { reduced_expression == "«10 + 3»" }
+        Then { result.inspect == "«10 + 3»" }
       end
+    end
+  end
+
+  # NOTE: The remaining binary operators share a common
+  # implementation, so need less extensive checking.
+
+  describe Subtract do
+    Given(:expr) { Subtract.new(num(3), num(2)) }
+    Then { expr.to_s == "3 - 2" }
+
+    describe "#reduce_expression" do
+      When(:result) { expr.reduce_expression(initial_env) }
+      Then { result.inspect == "«1»" }
     end
   end
 
@@ -115,27 +120,66 @@ describe "Expressions" do
     Given(:expr) { Multiply.new(num(2), num(3)) }
     Then { expr.to_s == "2 * 3" }
 
-    describe "#reduce" do
-      Given(:reducible) { Add.new(num(1), num(2)) }
-      When(:result) { expr.reduce(initial_env) }
-      let(:reduced_expression)  { result[0].inspect }
-      let(:reduced_environment) { result[1] }
+    describe "#reduce_expression" do
+      When(:result) { expr.reduce_expression(initial_env) }
+      Then { result.inspect == "«6»" }
+    end
+  end
 
-      Invariant { reduced_environment == initial_env }
+  describe Divide do
+    Given(:expr) { Divide.new(num(6), num(2)) }
+    Then { expr.to_s == "6 / 2" }
 
-      context "where the nothing is reducible" do
-        Given(:expr) { Multiply.new(num(2), num(3)) }
-        Then { reduced_expression == "«6»" }
+    describe "#reduce_expression" do
+      When(:result) { expr.reduce_expression(initial_env) }
+      Then { result.inspect == "«3»" }
+    end
+  end
+
+  describe EqualTo do
+    Given(:expr) { EqualTo.new(num(2), num(3)) }
+    Then { expr.to_s == "2 == 3" }
+
+    describe "#reduce_expression" do
+      When(:result) { expr.reduce_expression(initial_env) }
+
+      context "where left < right" do
+        Given(:expr) { EqualTo.new(num(2), num(3)) }
+        Then { result.inspect == "«false»" }
       end
 
-      context "where the left is reducible" do
-        Given(:expr) { Multiply.new(reducible, num(10)) }
-        Then { reduced_expression == "«3 * 10»" }
+      context "where left > right" do
+        Given(:expr) { EqualTo.new(num(4), num(3)) }
+        Then { result.inspect == "«false»" }
       end
 
-      context "where the right is reducible" do
-        Given(:expr) { Multiply.new(num(10), reducible) }
-        Then { reduced_expression == "«10 * 3»" }
+      context "where left == right" do
+        Given(:expr) { EqualTo.new(num(3), num(3)) }
+        Then { result.inspect == "«true»" }
+      end
+    end
+  end
+
+  describe NotEqualTo do
+    Given(:expr) { NotEqualTo.new(num(2), num(3)) }
+    Then { expr.to_s == "2 != 3" }
+
+    describe "#reduce_expression" do
+      When(:result) { expr.reduce_expression(initial_env) }
+
+      context "where left < right" do
+        Given(:expr) { NotEqualTo.new(num(2), num(3)) }
+        Then { result.inspect == "«true»" }
+      end
+
+      context "where left > right" do
+        Given(:expr) { NotEqualTo.new(num(4), num(3)) }
+        Then { result.inspect == "«true»" }
+      end
+
+      context "where left == right" do
+        Given(:expr) { NotEqualTo.new(num(3), num(3)) }
+        Then { result.inspect == "«false»" }
       end
     end
   end
@@ -144,32 +188,94 @@ describe "Expressions" do
     Given(:expr) { LessThan.new(num(2), num(3)) }
     Then { expr.to_s == "2 < 3" }
 
-    describe "#reduce" do
-      Given(:reducible) { Add.new(num(1), num(2)) }
-      When(:result) { expr.reduce(initial_env) }
-      let(:reduced_expression)  { result[0].inspect }
-      let(:reduced_environment) { result[1] }
+    describe "#reduce_expression" do
+      When(:result) { expr.reduce_expression(initial_env) }
 
-      Invariant { reduced_environment == initial_env }
-
-      context "where the result is true" do
+      context "where left < right" do
         Given(:expr) { LessThan.new(num(2), num(3)) }
-        Then { reduced_expression == "«true»" }
+        Then { result.inspect == "«true»" }
       end
 
-      context "where the result is false" do
+      context "where left > right" do
         Given(:expr) { LessThan.new(num(4), num(3)) }
-        Then { reduced_expression == "«false»" }
+        Then { result.inspect == "«false»" }
       end
 
-      context "where the left is reducible" do
-        Given(:expr) { LessThan.new(reducible, num(10)) }
-        Then { reduced_expression == "«3 < 10»" }
+      context "where left == right" do
+        Given(:expr) { LessThan.new(num(3), num(3)) }
+        Then { result.inspect == "«false»" }
+      end
+    end
+  end
+
+  describe LessThanOrEqualTo do
+    Given(:expr) { LessThanOrEqualTo.new(num(2), num(3)) }
+    Then { expr.to_s == "2 <= 3" }
+
+    describe "#reduce_expression" do
+      When(:result) { expr.reduce_expression(initial_env) }
+
+      context "where left < right" do
+        Given(:expr) { LessThanOrEqualTo.new(num(2), num(3)) }
+        Then { result.inspect == "«true»" }
       end
 
-      context "where the right is reducible" do
-        Given(:expr) { LessThan.new(num(10), reducible) }
-        Then { reduced_expression == "«10 < 3»" }
+      context "where left > right" do
+        Given(:expr) { LessThanOrEqualTo.new(num(4), num(3)) }
+        Then { result.inspect == "«false»" }
+      end
+
+      context "where left == right" do
+        Given(:expr) { LessThanOrEqualTo.new(num(3), num(3)) }
+        Then { result.inspect == "«true»" }
+      end
+    end
+  end
+
+  describe GreaterThan do
+    Given(:expr) { GreaterThan.new(num(2), num(3)) }
+    Then { expr.to_s == "2 > 3" }
+
+    describe "#reduce_expression" do
+      When(:result) { expr.reduce_expression(initial_env) }
+
+      context "where left < right" do
+        Given(:expr) { GreaterThan.new(num(2), num(3)) }
+        Then { result.inspect == "«false»" }
+      end
+
+      context "where left > right" do
+        Given(:expr) { GreaterThan.new(num(4), num(3)) }
+        Then { result.inspect == "«true»" }
+      end
+
+      context "where left == right" do
+        Given(:expr) { GreaterThan.new(num(3), num(3)) }
+        Then { result.inspect == "«false»" }
+      end
+    end
+  end
+
+  describe GreaterThanOrEqualTo do
+    Given(:expr) { GreaterThanOrEqualTo.new(num(2), num(3)) }
+    Then { expr.to_s == "2 >= 3" }
+
+    describe "#reduce_expression" do
+      When(:result) { expr.reduce_expression(initial_env) }
+
+      context "where left < right" do
+        Given(:expr) { GreaterThanOrEqualTo.new(num(2), num(3)) }
+        Then { result.inspect == "«false»" }
+      end
+
+      context "where left > right" do
+        Given(:expr) { GreaterThanOrEqualTo.new(num(4), num(3)) }
+        Then { result.inspect == "«true»" }
+      end
+
+      context "where left == right" do
+        Given(:expr) { GreaterThanOrEqualTo.new(num(3), num(3)) }
+        Then { result.inspect == "«true»" }
       end
     end
   end
@@ -185,13 +291,18 @@ describe "Statements" do
   Invariant {
     stmt.reducible? == ! stmt.is_a?(DoNothing)
   }
+  Invariant {
+    (! stmt.reducible?).implies {
+      lambda { stmt.reduce({}) }.should raise_error(/not reducible/i)
+    }
+  }
 
   describe DoNothing do
     Given(:stmt) { DoNothing.new }
 
     Then { stmt.to_s == "do-nothing" }
     Then { stmt == DoNothing.new }
-    Then { stmt != Variable.new(:x) }
+    Then { stmt != Assign.new(:x, num(5)) }
   end
 
   describe Assign do
@@ -206,44 +317,6 @@ describe "Statements" do
 
       Then { reduced_statement == "«do-nothing»" }
       Then { reduced_environment ==  initial_env.merge(x: num(5)) }
-    end
-  end
-
-  describe If do
-    Given(:left)        { num(0) }
-    Given(:right)       { num(1) }
-    Given(:condition)   { LessThan.new(left, right) }
-    Given(:consequence) { Assign.new(:x, num(0)) }
-    Given(:alternative) { Assign.new(:x, num(1)) }
-    Given(:stmt)        { If.new(condition, consequence, alternative) }
-
-    Then { stmt.to_s == "if (0 < 1) { x = 0 } else { x = 1 }" }
-
-    describe "#reduce" do
-      When(:result) { stmt.reduce(initial_env) }
-      let(:reduced_statement)   { result[0].inspect }
-      let(:reduced_environment) { result[1] }
-
-      Invariant { reduced_environment == initial_env }
-
-      context "where condition is reducible" do
-        Then { reduced_statement == "«if (true) { x = 0 } else { x = 1 }»" }
-      end
-
-      context "where condition is not reducible, but true" do
-        Given(:condition) { Bool.new(true) }
-        Then { reduced_statement == "«x = 0»" }
-      end
-
-      context "where condition is not reducible, but false" do
-        Given(:condition) { Bool.new(false) }
-        Then { reduced_statement == "«x = 1»" }
-      end
-
-      context "where condition is not reducible, but true" do
-        Given(:condition) { Bool.new(true) }
-        Then { reduced_statement == "«x = 0»" }
-      end
     end
   end
 
@@ -272,6 +345,38 @@ describe "Statements" do
     end
   end
 
+  describe If do
+    Given(:condition)   { Bool.new(true) }
+    Given(:consequence) { Assign.new(:x, num(0)) }
+    Given(:alternative) { Assign.new(:x, num(1)) }
+    Given(:stmt)        { If.new(condition, consequence, alternative) }
+
+    Then { stmt.to_s == "if (true) { x = 0 } else { x = 1 }" }
+
+    describe "#reduce" do
+      When(:result) { stmt.reduce(initial_env) }
+      let(:reduced_statement)   { result[0].inspect }
+      let(:reduced_environment) { result[1] }
+
+      Invariant { reduced_environment == initial_env }
+
+      context "where condition is reducible" do
+        Given(:condition)   { LessThan.new(num(0), num(1)) }
+        Then { reduced_statement == "«if (true) { x = 0 } else { x = 1 }»" }
+      end
+
+      context "where condition is non-reducible true" do
+        Given(:condition) { Bool.new(true) }
+        Then { reduced_statement == "«x = 0»" }
+      end
+
+      context "where condition is non-reducible false" do
+        Given(:condition) { Bool.new(false) }
+        Then { reduced_statement == "«x = 1»" }
+      end
+    end
+  end
+
   describe While do
     Given(:xvar)      { Variable.new(:x) }
     Given(:condition) { LessThan.new(xvar, num(3)) }
@@ -286,8 +391,10 @@ describe "Statements" do
       let(:reduced_environment) { result[1] }
 
       Then {
-        reduced_statement ==
-          "«if (x < 3) { x = x + 2; while (x < 3) { x = x + 2 } } else { do-nothing }»"
+        reduced_statement == (
+          "«if (x < 3) { x = x + 2; " +
+          "while (x < 3) { x = x + 2 } " +
+          "} else { do-nothing }»")
       }
       Then { reduced_environment == initial_env }
     end
@@ -314,32 +421,32 @@ describe Machine do
     }
     When(:result) { mach.run }
 
-    context "where we add and multiply" do
-      Given(:expression) { Add.new(mul12, mul34) }
-      Then { result.inspect == "«14»" }
-      Then {
-        steps == [
-          "«1 * 2 + 3 * 4»",
-          "«2 + 3 * 4»",
-          "«2 + 12»",
-          "«14»"
-        ]
-      }
-      Then { envs.all? { |env| env == {} } }
-    end
+    # context "where we add and multiply" do
+    #   Given(:expression) { Add.new(mul12, mul34) }
+    #   Then { result.inspect == "«14»" }
+    #   Then {
+    #     steps == [
+    #       "«1 * 2 + 3 * 4»",
+    #       "«2 + 3 * 4»",
+    #       "«2 + 12»",
+    #       "«14»"
+    #     ]
+    #   }
+    #   Then { envs.all? { |env| env == {} } }
+    # end
 
-    context "where we compare" do
-      Given(:expression) { LessThan.new(num(2), mul34) }
-      Then { result.inspect == "«true»" }
-      Then {
-        steps == [
-          "«2 < 3 * 4»",
-          "«2 < 12»",
-          "«true»"
-        ]
-      }
-      Then { envs.all? { |env| env == {} } }
-    end
+    # context "where we compare" do
+    #   Given(:expression) { LessThan.new(num(2), mul34) }
+    #   Then { result.inspect == "«true»" }
+    #   Then {
+    #     steps == [
+    #       "«2 < 3 * 4»",
+    #       "«2 < 12»",
+    #       "«true»"
+    #     ]
+    #   }
+    #   Then { envs.all? { |env| env == {} } }
+    # end
 
     context "where we assign" do
       Given(:expression) { Assign.new(:x, mul34) }
