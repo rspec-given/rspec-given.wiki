@@ -4,7 +4,7 @@ Note that the expressions used in the examples below are only loosely based on T
 
 * [[Invariant and :inspect]]
 * [[Invariant and :reducible?]]
-* [[Invariant and :reduce expression]]
+* [[Invariant and Failure Modes]]
 * [[Using let and Given Together]]
 
 Here's the full [[Semantic Expression Specification]] that I've been playing with (small-step semantics only at this point).
