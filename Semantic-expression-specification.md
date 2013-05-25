@@ -421,33 +421,6 @@ describe Machine do
     }
     When(:result) { mach.run }
 
-    # context "where we add and multiply" do
-    #   Given(:expression) { Add.new(mul12, mul34) }
-    #   Then { result.inspect == "«14»" }
-    #   Then {
-    #     steps == [
-    #       "«1 * 2 + 3 * 4»",
-    #       "«2 + 3 * 4»",
-    #       "«2 + 12»",
-    #       "«14»"
-    #     ]
-    #   }
-    #   Then { envs.all? { |env| env == {} } }
-    # end
-
-    # context "where we compare" do
-    #   Given(:expression) { LessThan.new(num(2), mul34) }
-    #   Then { result.inspect == "«true»" }
-    #   Then {
-    #     steps == [
-    #       "«2 < 3 * 4»",
-    #       "«2 < 12»",
-    #       "«true»"
-    #     ]
-    #   }
-    #   Then { envs.all? { |env| env == {} } }
-    # end
-
     context "where we assign" do
       Given(:expression) { Assign.new(:x, mul34) }
       Then { result.inspect == "«do-nothing»" }
