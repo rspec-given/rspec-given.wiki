@@ -14,9 +14,11 @@ expr = expr.reduce_expression({})   # => «10»
 expr.class                          # => Number
 ```
 
-At this point the expression is reduced as far as it can go.  The final expression is a Number; and Number and Bool expressions, along with DoNothing statements are irreducible.
+At this point the expression is reduced as far as it can go.  The final expression is a Number, which is irreducible. Number and Bool expressions, along with DoNothing statements are also irreducible.
 
-Calling :reduce_expression on on that final expr is undefined and erroneous. The programmer is _supposed_ to check :reducible? before calling :reduce_expression or :reduce.  However, as a quality of implementation issue, we would like to specify that calling :reduce_expression on irreducible expressions fails with an exception.  We can capture that intent with an invariant.
+Calling :reduce_expression on on that final expr is undefined and would be erroneous. The programmer is _supposed_ to check :reducible? before calling :reduce_expression or :reduce.  However, as a quality of implementation issue, we would like to specify that calling :reduce_expression on irreducible expressions (and :reduce on statements) fails with an exception.  
+
+We can capture that intent with an invariant.
 
 ```ruby
 describe "Expressions" do
