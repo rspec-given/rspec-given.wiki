@@ -8,3 +8,4 @@ framework can be trivially implemented on top of RSpec.
 * [[History Of Given]]
 * [[Tutorial]]
 * [[More Examples]]
+* [[Custom Failure Messages]]
