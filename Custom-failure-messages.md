@@ -280,3 +280,6 @@ I've always felt that you can tell the maturity level of a piece of
 software by the beauty of the error messages it produces.  By
 providing the ability to do custom messages where needed, RSpec/Given
 takes a step in that direction.
+
+--
+Back to [[Home]]
